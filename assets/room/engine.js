@@ -1,8 +1,8 @@
 import {registerWalkSheet} from './walk-registration.js';
 import {GAME_SIZE,roomFrame,decorationBounds} from './framing.js?v=room-size-10';
 import {drawRoom,drawWardrobe,drawDecoration} from './art.js?v=room-size-10';
-import {tintArtwork} from '../avatar/artwork.js?v=3';
-import {createWalkingAvatar} from './avatar.js?v=3';
+import {tintArtwork,createBobGuide} from '../avatar/artwork.js?v=bob-1';
+import {createWalkingAvatar} from './avatar.js?v=bob-1';
 import {AvatarAnimation} from './animation.js?v=3';
 import {furniture,toWorld,toPercent,move,safeSpawn} from './geometry.js?v=room-size-10';
 
@@ -15,7 +15,7 @@ export function mountRoom(host,options) {
   const timer=setTimeout(()=>{if(!ready){game?.destroy(true);reject(new Error('Room renderer timed out'));}},10000);
   const on=(el,type,fn,opts)=>{el.addEventListener(type,fn,opts);cleanup.push(()=>el.removeEventListener(type,fn,opts));};
   class Room extends Phaser.Scene {
-   preload(){this.load.image('preview-walker','assets/avatar/art/walk-sheet.png');this.load.image('preview-blink','assets/avatar/art/walk-blink.png');this.load.image('walk-hair-reference','assets/avatar/art/walk-hair-mask.png');}
+   preload(){this.load.image('preview-walker','assets/avatar/art/walk-sheet.png');this.load.image('bob-walker','assets/avatar/art/walk-bob-open.png');this.load.image('bob-blink','assets/avatar/art/walk-bob-blink.png');this.load.image('preview-blink','assets/avatar/art/walk-blink.png');this.load.image('walk-hair-reference','assets/avatar/art/walk-hair-mask.png');}
    constructor(){super('GlitchNetRoom');this.held=new Set();this.target=null;this.mode='walk';this.selected=null;this.lastSaved='';}
    create(){
     try {
@@ -23,7 +23,15 @@ export function mountRoom(host,options) {
      drawWardrobe(this);
      const illustratedWalker=this.textures.exists('preview-walker') && this.textures.exists('preview-blink');
      if(illustratedWalker){
-      const original=this.textures.get('preview-walker').getSourceImage(),mask=this.textures.exists('walk-hair-reference')?this.textures.get('walk-hair-reference').getSourceImage():null,open=tintArtwork(original,options.state.avatar,'room',mask,original),closed=tintArtwork(this.textures.get('preview-blink').getSourceImage(),options.state.avatar,'room',mask,original);
+      const bob=options.state.avatar?.hairStyle===6;
+      const original=this.textures.get(bob?'bob-walker':'preview-walker').getSourceImage(),mask=bob?createBobGuide(original,'room'):(this.textures.exists('walk-hair-reference')?this.textures.get('walk-hair-reference').getSourceImage():null),open=tintArtwork(original,options.state.avatar,'room',mask,original);
+      let closed=tintArtwork(this.textures.get(bob?'bob-blink':'preview-blink').getSourceImage(),options.state.avatar,'room',mask,original);
+      if(bob){
+       // Keep the exact open pose and replace only the eye area for a stable blink.
+       const composite=document.createElement('canvas');composite.width=600;composite.height=656;const c=composite.getContext('2d');c.imageSmoothingEnabled=false;c.drawImage(open,0,0);
+       for(const row of [0,1,3])for(let col=0;col<4;col++)c.drawImage(closed,col*150+60,row*164+39,65,23,col*150+60,row*164+39,65,23);
+       closed=composite;
+      }
       // Preserve the source proportions and retain detail at room scale.
       // A compact 2D atlas avoids exceeding common texture size limits.
       const frameW=75,frameH=82,tex=this.textures.createCanvas('walker',frameW*24,frameH*4),ctx=tex.context,rows=[0,1,3,2];ctx.imageSmoothingEnabled=false;
@@ -33,6 +41,12 @@ export function mountRoom(host,options) {
        const row=rows[d],x=f*frameW,y=d*frameH,shift=Math.round((blink?closedOffsets:openOffsets)[row][col]*frameW/150);
        ctx.save();ctx.beginPath();ctx.rect(x,y,frameW,frameH);ctx.clip();
        ctx.drawImage(source,col*150,row*164,150,164,x+shift,y+offset,frameW,frameH-offset);
+       if(bob){
+        // A single registered head per direction keeps the bob fixed during gait and breathing.
+        const headHeight=35,headShift=Math.round((blink?closedOffsets:openOffsets)[row][0]*frameW/150);
+        ctx.clearRect(x,y,frameW,headHeight);
+        ctx.drawImage(source,0,row*164,150,70,x+headShift,y,frameW,headHeight);
+       }
        ctx.restore();tex.add(i,0,x,y,frameW,frameH);
       }tex.refresh();
      }else createWalkingAvatar(this,options.state.avatar);
