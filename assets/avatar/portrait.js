@@ -1,9 +1,9 @@
-import {tintArtwork,createHairMask,createBobGuide} from './artwork.js?v=bob-1';
+import {tintArtwork,createHairMask} from './artwork.js?v=bob-portrait-mask-1';
 import {composeBlink} from './blink.js?v=4';
 const load=src=>new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>resolve(image);image.onerror=()=>reject(new Error('Avatar artwork did not load'));image.src=new URL(src,import.meta.url).href;});
 const [open,closed,hair]=await Promise.all([load('./art/portrait-open.png'),load('./art/portrait-blink.png'),load('./art/portrait-hair-mask.png')]);
-const [bobOpen,bobClosed]=await Promise.all([load('./art/portrait-bob-open.png'),load('./art/portrait-bob-blink.png')]);
-const bobHair=createBobGuide(bobOpen,'portrait');
+const [bobOpen,bobClosed,bobHair]=await Promise.all([load('./art/portrait-bob-open.png'),load('./art/portrait-bob-blink.png'),load('./art/portrait-bob-hair-mask.png')]);
+bobHair.dedicatedHairMask=true;
 const original=document.createElement('canvas');original.width=original.height=320;
 const originalCtx=original.getContext('2d',{willReadFrequently:true});originalCtx.imageSmoothingEnabled=false;originalCtx.drawImage(open,0,0,320,320);
 const originalPixels=originalCtx.getImageData(0,0,320,320).data;originalCtx.clearRect(0,0,320,320);originalCtx.drawImage(hair,0,0,320,320);const hairPixels=originalCtx.getImageData(0,0,320,320).data;
