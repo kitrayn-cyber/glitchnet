@@ -1,0 +1,15 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Bob room hair mask review</title>
+<style>body{margin:20px;background:#201927;color:white;font:14px system-ui}table{border-collapse:collapse}th,td{padding:3px;text-align:center}canvas{width:118px;height:129px;image-rendering:pixelated;background:#3a3042}#result{white-space:pre-wrap}</style>
+<h1>Bob room sprite: seven colors and four directions</h1><p>Enlarged idle frames from the actual tinted walking sheet.</p><table id="gallery"></table><p id="result">Running checks…</p>
+<script type="module">
+import {tintArtwork,createHairMask} from '../assets/avatar/artwork.js?v=bob-portrait-mask-1';
+const load=src=>new Promise((resolve,reject)=>{const i=new Image();i.onload=()=>resolve(i);i.onerror=reject;i.src=src;});
+const [original,guide]=await Promise.all([load('../assets/avatar/art/walk-bob-open.png'),load('../assets/avatar/art/walk-bob-hair-mask.png')]);guide.dedicatedHairMask=true;
+const mask=createHairMask(original,guide,600,656),names=['Black','Brown','Copper','Blonde','Silver','Pink','Blue'],dirs=['Front','Left','Back','Right'],table=document.getElementById('gallery');
+const sheets=names.map((_,hairColor)=>tintArtwork(original,{hairStyle:6,hairColor,skin:0,eyes:0},'room',guide,original)),reference=sheets[5].getContext('2d').getImageData(0,0,600,656).data,errors=[];
+let header=document.createElement('tr');header.innerHTML='<th>Direction</th>'+names.map(n=>'<th>'+n+'</th>').join('');table.append(header);
+for(let row=0;row<4;row++){const tr=document.createElement('tr'),th=document.createElement('th');th.textContent=dirs[row];tr.append(th);for(let color=0;color<7;color++){const td=document.createElement('td'),c=document.createElement('canvas');c.width=75;c.height=82;c.getContext('2d').drawImage(sheets[color],0,row*164,150,164,0,0,75,82);td.append(c);tr.append(td)}table.append(tr)}
+for(let color=0;color<7;color++){const data=sheets[color].getContext('2d').getImageData(0,0,600,656).data;for(let n=0;n<mask.length;n++)if(!mask[n]&&data.slice(n*4,n*4+4).some((v,k)=>v!==reference[n*4+k])){errors.push(names[color]+' changed non-hair pixels');break}}
+for(const [x,y] of [[76,34],[88,49],[93,155],[90,195],[75,213],[90,400],[90,523],[105,541]]){if(mask[y*600+x])errors.push('Protected sample selected: '+x+','+y)}
+document.getElementById('result').textContent=errors.length?'FAIL: '+errors.join('; '):'PASS: seven colors preserve every pixel outside the dedicated mask.';
+</script></html>
