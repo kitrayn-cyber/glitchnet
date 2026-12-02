@@ -3,7 +3,7 @@
 export const WIDTH=24,HEIGHT=32,FRAMES_PER_DIRECTION=24;
 export const DIRECTIONS=['down','left','right','up'];
 export const palettes={skin:['#f6d3b7','#e7b48f','#c99266','#9c6347','#684235','#ffdbcb'],hairColor:['#21192e','#5a332b','#a76437','#f5d17a','#ece4ee','#fa9ad3','#86baf2'],shirt:['#e6a4ed','#8195ec','#303b70','#90c6a2','#f7c774','#fefefe','#fb8cae'],eyes:['#5385d4','#6e442e','#428f73','#8f65be','#29223d']};
-const limits={skin:6,hairColor:7,shirt:7,eyes:5,hairStyle:6,outfit:4,accessory:5,background:6};
+const limits={skin:6,hairColor:7,shirt:7,eyes:5,hairStyle:7,outfit:4,accessory:5,background:6};
 export function normalizeAvatar(saved){const state={skin:0,hairColor:3,shirt:0,eyes:0,hairStyle:0,outfit:0,accessory:0,background:0};for(const key of Object.keys(state))if(Number.isInteger(saved?.[key])&&saved[key]>=0&&saved[key]<limits[key])state[key]=saved[key];return state;}
 // Frames 0..3: normal, breathing, blink, breathing+blink. 4..11: half stride;
 // 12..19: full stride. The same head geometry is drawn for every gait frame.
@@ -27,7 +27,7 @@ export function drawAvatar(ctx,saved,direction,pose={swing:0,breath:0,blink:fals
  else{leg(7,swing);leg(14,-swing);}
  // Hair behind the body, with distinct silhouettes for all studio styles.
  if(s.hairStyle===0){p(5,7,14,17,hair);p(4+hairShift,15,4,11,hair);p(16+hairShift,15,4,11,hair);}
- if(s.hairStyle===1)p(5,5,14,13,hair);
+ if(s.hairStyle===1||s.hairStyle===6)p(5,5,14,13,hair);
  if(s.hairStyle===4){p(3+hairShift,9,4,14,hair);p(17+hairShift,9,4,14,hair);p(3,10,4,2,'#f6d2e8');p(17,10,4,2,'#f6d2e8');}
  // Torso alone moves by one pixel on an idle inhale. Head and eyes never bob.
  p(side?8:6,18-breath,side?9:12,8+breath,shirt);
@@ -41,7 +41,7 @@ export function drawAvatar(ctx,saved,direction,pose={swing:0,breath:0,blink:fals
  if(s.hairStyle!==5){
   p(6,2,12,5,hair);p(5,5,3,s.hairStyle===2||s.hairStyle===3?5:10,hair);p(16,5,3,s.hairStyle===2||s.hairStyle===3?5:10,hair);
   if(s.hairStyle===3){p(5,1,3,4,hair);p(10,0,3,4,hair);p(15,1,3,4,hair);}
-  if(!back){p(8,6,4,2,hair);p(12,5,4,2,hair);}
+  if(!back){p(8,6,4,2,hair);p(12,5,4,2,hair);if(s.hairStyle===6)p(8,6,8,2,hair);}
   if(back)p(6,5,12,11,hair);p(8,3,1,3,'#ffffff40');p(14,4,1,3,'#00000040');
  }
  // Opaque, symmetric eye clusters on native integer pixels; no translucent lens overlay.

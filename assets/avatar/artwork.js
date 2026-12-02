@@ -1,5 +1,5 @@
 // Image-based color variants. The original v1 option indices remain the save contract.
-import {normalizeAvatar} from '../room/avatar.js?v=3';
+import {normalizeAvatar} from '../room/avatar.js?v=bob-1';
 const hair=['#332a3a','#6b4038','#b16e42','#f4d284','#e8e1e9','#f39aca','#8cbcee'];
 const skin=['#f6d3b7','#e7b48f','#c99266','#9c6347','#684235','#ffdbcb'];
 const eyes=['#5385d4','#855a42','#4c9b76','#986bc7','#302939'];
@@ -34,4 +34,14 @@ export function tintArtwork(image,state,kind,hairReference,original=image){
   else if(blue&&s.eyes!==0)tint(i,eyeTarget,[83,133,212]);
  }
  ctx.putImageData(imageData,0,0);if(cache.size>20)cache.clear();cache.set(key,c);return c;
+}
+
+// Isolate the new bob's pink hair while leaving skin, clothes and eyes intact.
+export function createBobGuide(image,kind){
+ const w=kind==='portrait'?320:600,h=kind==='portrait'?320:656,c=surface(w,h),ctx=c.getContext('2d',{willReadFrequently:true});
+ ctx.imageSmoothingEnabled=false;ctx.drawImage(image,0,0,w,h);const data=ctx.getImageData(0,0,w,h),d=data.data;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4,r=d[i],g=d[i+1],b=d[i+2],inHair=kind==='portrait'?y<190:y%164<70;
+  if(!inHair||!(r>85&&r>g*1.22&&b>g*1.08&&r>b*1.05))d[i+3]=0;
+ }
+ ctx.putImageData(data,0,0);c.src='bob-guide-'+kind;return c;
 }

@@ -26,3 +26,8 @@ test('all studio option ranges survive and gait has opposing symmetric poses',()
  assert.equal(poseForFrame(14).swing,-poseForFrame(18).swing);
  for(let n=4;n<20;n++){assert.equal(poseForFrame(n).blink,false);assert.equal(poseForFrame(n).breath,0);}
 });
+
+test('the new bob has its own saved index without changing legacy hairstyle indices',()=>{
+ for(let hairStyle=0;hairStyle<=6;hairStyle++)assert.equal(normalizeAvatar({hairStyle}).hairStyle,hairStyle);
+ assert.equal(normalizeAvatar({hairStyle:7}).hairStyle,0);
+});
