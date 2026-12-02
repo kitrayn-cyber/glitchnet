@@ -1,3 +1,4 @@
+import {registerWalkSheet} from './walk-registration.js';
 import {GAME_SIZE,roomFrame,decorationBounds} from './framing.js?v=room-size-10';
 import {drawRoom,drawWardrobe,drawDecoration} from './art.js?v=room-size-10';
 import {tintArtwork} from '../avatar/artwork.js?v=3';
@@ -26,7 +27,14 @@ export function mountRoom(host,options) {
       // Preserve the source proportions and retain detail at room scale.
       // A compact 2D atlas avoids exceeding common texture size limits.
       const frameW=75,frameH=82,tex=this.textures.createCanvas('walker',frameW*24,frameH*4),ctx=tex.context,rows=[0,1,3,2];ctx.imageSmoothingEnabled=false;
-      for(let d=0;d<4;d++)for(let f=0;f<24;f++){const idle=f<4||f>=20,col=idle?0:Math.floor(((f-4)%8)/2),blink=(f>=2&&f<4)||f>=22,breath=idle&&(f%2===1),i=d*24+f,source=blink?closed:open,offset=breath?2:0;ctx.drawImage(source,col*150,rows[d]*164,150,164,f*frameW,d*frameH+offset,frameW,frameH-offset);tex.add(i,0,f*frameW,d*frameH,frameW,frameH)}tex.refresh();
+      const openOffsets=registerWalkSheet(open),closedOffsets=registerWalkSheet(closed);
+      for(let d=0;d<4;d++)for(let f=0;f<24;f++){
+       const idle=f<4||f>=20,col=idle?0:Math.floor(((f-4)%8)/2),blink=(f>=2&&f<4)||f>=22,breath=idle&&(f%2===1),i=d*24+f,source=blink?closed:open,offset=breath?2:0;
+       const row=rows[d],x=f*frameW,y=d*frameH,shift=Math.round((blink?closedOffsets:openOffsets)[row][col]*frameW/150);
+       ctx.save();ctx.beginPath();ctx.rect(x,y,frameW,frameH);ctx.clip();
+       ctx.drawImage(source,col*150,row*164,150,164,x+shift,y+offset,frameW,frameH-offset);
+       ctx.restore();tex.add(i,0,x,y,frameW,frameH);
+      }tex.refresh();
      }else createWalkingAvatar(this,options.state.avatar);
      this.shadow=this.add.ellipse(0,0,18,5,0x9f85aa,.23).setDepth(5);
      this.player=this.add.sprite(0,0,'walker',0).setOrigin(.5,1).setDepth(10);
