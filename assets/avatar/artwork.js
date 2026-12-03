@@ -13,6 +13,8 @@ export function createHairMask(original,reference,w,h){
  const key=[original.src,reference?.src,w,h].join('|');if(maskCache.has(key))return maskCache.get(key);
  const result=new Uint8Array(w*h);if(!reference)return result;
  const source=pixels(original,w,h),guide=pixels(reference,w,h);
+ // Hand-aligned bob portrait mask: alpha describes hair, including its outlines.
+ if(reference.dedicatedHairMask){for(let n=0;n<result.length;n++)result[n]=guide[n*4+3]?1:0;maskCache.set(key,result);return result;}
  for(let n=0;n<result.length;n++){const i=n*4,r=source[i],g=source[i+1],b=source[i+2];
   const pink=r>85&&r>g*1.22&&b>g+1&&r>b*1.05;
   const matches=guide[i+3]>=200;
@@ -26,7 +28,7 @@ export function tintArtwork(image,state,kind,hairReference,original=image){
  const c=surface(w,h),ctx=c.getContext('2d',{willReadFrequently:true});ctx.imageSmoothingEnabled=false;ctx.drawImage(image,0,0,w,h);
  const imageData=ctx.getImageData(0,0,w,h),d=imageData.data,mask=createHairMask(original,hairReference,w,h),hairTarget=rgb(hair[s.hairColor]),skinTarget=rgb(skin[s.skin]),eyeTarget=rgb(eyes[s.eyes]);
  function tint(i,target,base){for(let k=0;k<3;k++)d[i+k]=Math.min(255,d[i+k]*target[k]/base[k]);}
- for(let n=0;n<mask.length;n++){const i=n*4;if(d[i+3]<30)continue;const r=d[i],g=d[i+1],b=d[i+2];
+ for(let n=0;n<mask.length;n++){const i=n*4;if(d[i+3]<(hairReference?.dedicatedHairMask?1:30))continue;const r=d[i],g=d[i+1],b=d[i+2];
   const peach=r>120&&r>g*1.10&&g>=b-1&&r>b*1.08;
   const blue=b>r*1.12&&b>g*1.06&&b>75&&r<175;
   if(mask[n]){if(s.hairColor!==5)tint(i,hairTarget,[243,154,202]);}

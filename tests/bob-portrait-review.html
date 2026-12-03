@@ -1,0 +1,34 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Bob portrait mask review</title>
+<style>body{background:#21192b;color:#fff;font:16px system-ui;margin:24px}#gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.pair{display:flex;gap:8px;flex-wrap:wrap}figure{margin:0}canvas{width:240px;height:240px;max-width:100%;image-rendering:pixelated;background:#3a3042}figcaption{margin:4px 0}#result{white-space:pre-wrap}</style>
+<h1>Bob portrait: before and after</h1><p>Original threshold-based mask on the left; dedicated portrait mask on the right.</p><div id="gallery"></div><p id="result">Running checks…</p>
+<script type="module">
+import {drawPortrait} from '../assets/avatar/portrait.js?v=bob-portrait-mask-1';
+import {tintArtwork,createBobGuide,createHairMask} from '../assets/avatar/artwork.js?v=bob-portrait-mask-1';
+import {isEyeRegion} from '../assets/avatar/blink.js?v=4';
+const load=src=>new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=reject;img.src=src;});
+const [open,maskImage]=await Promise.all([load('../assets/avatar/art/portrait-bob-open.png'),load('../assets/avatar/art/portrait-bob-hair-mask.png')]);maskImage.dedicatedHairMask=true;
+const oldGuide=createBobGuide(open,'portrait'),mask=createHairMask(open,maskImage,320,320),errors=[];
+const reference=tintArtwork(open,{hairStyle:6,hairColor:5,skin:0,eyes:0},'portrait',maskImage,open);
+function make(){const c=document.createElement('canvas');c.width=c.height=320;return c;}
+for(const [name,hairColor] of [['Black',0],['Blonde',3],['Pink',5]]){
+ const state={hairStyle:6,hairColor,skin:0,eyes:0},section=document.createElement('section');section.innerHTML='<h2>'+name+'</h2>';const pair=document.createElement('div');pair.className='pair';
+ const before=make(),after=make();before.getContext('2d').drawImage(tintArtwork(open,state,'portrait',oldGuide,open),0,0);drawPortrait(after.getContext('2d'),state);
+ for(const [label,canvas] of [['Before',before],['After',after]]){const f=document.createElement('figure'),caption=document.createElement('figcaption');caption.textContent=label;f.append(caption,canvas);pair.append(f)}section.append(pair);document.querySelector('#gallery').append(section);
+ const original=make(),ctx=original.getContext('2d');ctx.drawImage(reference,0,0);
+ const a=after.getContext('2d').getImageData(0,0,320,320).data,b=ctx.getImageData(0,0,320,320).data;
+ for(let n=0;n<mask.length;n++)if(!mask[n]&&a.slice(n*4,n*4+4).some((v,k)=>v!==b[n*4+k])){errors.push(name+': changed pixels outside mask');break;}
+ if(hairColor===5&&a.some((v,i)=>v!==b[i]))errors.push('Pink should match original');
+}
+for(let hairColor=0;hairColor<7;hairColor++){
+ const a=make(),b=make(),state={hairStyle:6,hairColor,skin:0,eyes:0};drawPortrait(a.getContext('2d'),state);drawPortrait(b.getContext('2d'),state,{blink:true});
+ const openPixels=a.getContext('2d').getImageData(0,0,320,320).data,blinkPixels=b.getContext('2d').getImageData(0,0,320,320).data,base=make();base.getContext('2d').drawImage(reference,0,0);const referencePixels=base.getContext('2d').getImageData(0,0,320,320).data;let blinkChanged=false;
+ for(let n=0;n<mask.length;n++)for(let k=0;k<4;k++){
+  const i=n*4+k;if(!mask[n]&&openPixels[i]!==referencePixels[i]){errors.push('Color '+hairColor+' changes a pixel outside hair');n=mask.length;break;}
+  if(openPixels[i]!==blinkPixels[i]){blinkChanged=true;if(mask[n]||!isEyeRegion(n%320,Math.floor(n/320))){errors.push('Color '+hairColor+' blink changes hair or non-eye pixels');n=mask.length;break;}}
+ }
+ if(!blinkChanged)errors.push('Color '+hairColor+' blink did not change eyes');
+}
+for(const [x,y] of [[130,75],[125,84],[110,125],[120,151],[165,142],[190,155],[170,185]])if(mask[y*320+x])errors.push('Protected detail selected at '+x+','+y);
+for(const [x,y] of [[150,45],[149,100],[82,136],[120,181]])if(!mask[y*320+x])errors.push('Hair not selected at '+x+','+y);
+document.querySelector('#result').textContent=errors.length?'FAIL: '+errors.join('; '):'PASS: seven colors, blink isolation, protected samples, selected hair and pink original verified.';
+</script></html>
