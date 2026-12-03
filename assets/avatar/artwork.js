@@ -32,7 +32,7 @@ export function tintArtwork(image,state,kind,hairReference,original=image,region
  for(let n=0;n<mask.length;n++){const i=n*4;if(d[i+3]<(hairReference?.dedicatedHairMask?1:30))continue;const r=d[i],g=d[i+1],b=d[i+2];
   const peach=r>120&&r>g*1.10&&g>=b-1&&r>b*1.08;
   const blue=b>r*1.12&&b>g*1.06&&b>75&&r<175;
-  if(mask[n]){if(s.hairColor!==5)tint(i,hairTarget,[243,154,202]);}
+  if(mask[n]&&!(regions?.skinFirst&&skinMask?.[i+3])){if(s.hairColor!==5)tint(i,hairTarget,[243,154,202]);}
   else if((skinMask?skinMask[i+3]>0:peach)&&s.skin!==0)tint(i,skinTarget,[246,211,183]);
   else if((eyeMask?eyeMask[i+3]>0&&blue:blue)&&s.eyes!==0)tint(i,eyeTarget,[83,133,212]);
  }

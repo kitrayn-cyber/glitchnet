@@ -1,7 +1,8 @@
-import {tintArtwork,createHairMask} from './artwork.js?v=portrait-colors-2';
+import {tintArtwork,createHairMask} from './artwork.js?v=portrait-colors-3';
 import {composeBlink} from './blink.js?v=4';
 const load=src=>new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>resolve(image);image.onerror=()=>reject(new Error('Avatar artwork did not load'));image.src=new URL(src,import.meta.url).href;});
 const [open,closed,hair]=await Promise.all([load('./art/portrait-open.png'),load('./art/portrait-blink.png'),load('./art/portrait-hair-mask.png')]);
+const [longSkin,longSkinBlink,longEyes]=await Promise.all([load('./art/portrait-long-skin-mask.png'),load('./art/portrait-long-skin-mask-blink.png'),load('./art/portrait-long-eye-mask.png')]);
 const [bobOpen,bobClosed,bobHair,bobSkin,bobSkinBlink,bobEyes]=await Promise.all([load('./art/portrait-bob-open.png'),load('./art/portrait-bob-blink.png'),load('./art/portrait-bob-hair-mask-v2.png'),load('./art/portrait-bob-skin-mask.png'),load('./art/portrait-bob-skin-mask-blink.png'),load('./art/portrait-bob-eye-mask.png')]);
 bobHair.dedicatedHairMask=true;
 const original=document.createElement('canvas');original.width=original.height=320;
@@ -13,7 +14,7 @@ const blinkCache=new Map();
 function blinkFrame(saved){
  const key=[saved?.hairStyle,saved?.hairColor,saved?.skin,saved?.eyes].join('|');if(blinkCache.has(key))return blinkCache.get(key);
  const bob=saved?.hairStyle===6,source=bob?bobOpen:open,guide=bob?bobHair:hair;
- const base=tintArtwork(source,saved,'portrait',guide,source,bob?{skin:bobSkin,eyes:bobEyes}:null),eyes=tintArtwork(bob?bobClosed:closed,saved,'portrait',guide,source,bob?{skin:bobSkinBlink,eyes:bobEyes}:null);
+ const base=tintArtwork(source,saved,'portrait',guide,source,bob?{skin:bobSkin,eyes:bobEyes}:{skin:longSkin,eyes:longEyes,skinFirst:true}),eyes=tintArtwork(bob?bobClosed:closed,saved,'portrait',guide,source,bob?{skin:bobSkinBlink,eyes:bobEyes}:{skin:longSkinBlink,eyes:longEyes,skinFirst:true});
  const sourcePixels=bob?readPixels(bobOpen):originalPixels,guidePixels=bob?readPixels(bobHair):hairPixels,mask=bob?createHairMask(bobOpen,bobHair,320,320):tintMask;
  const canvas=document.createElement('canvas');canvas.width=canvas.height=320;const ctx=canvas.getContext('2d',{willReadFrequently:true});
  const data=ctx.createImageData(320,320),baseData=base.getContext('2d').getImageData(0,0,320,320).data,eyesData=eyes.getContext('2d').getImageData(0,0,320,320).data;
@@ -22,7 +23,7 @@ function blinkFrame(saved){
 }
 export function drawPortrait(ctx,saved,pose={}){
  const bob=saved?.hairStyle===6,art=bob?bobOpen:open,guide=bob?bobHair:hair;
- const canvas=ctx.canvas,source=pose.blink?blinkFrame(saved):tintArtwork(art,saved,'portrait',guide,art,bob?{skin:bobSkin,eyes:bobEyes}:null);ctx.clearRect(0,0,canvas.width,canvas.height);ctx.imageSmoothingEnabled=false;
+ const canvas=ctx.canvas,source=pose.blink?blinkFrame(saved):tintArtwork(art,saved,'portrait',guide,art,bob?{skin:bobSkin,eyes:bobEyes}:{skin:longSkin,eyes:longEyes,skinFirst:true});ctx.clearRect(0,0,canvas.width,canvas.height);ctx.imageSmoothingEnabled=false;
  // One-pixel breathing displacement keeps the head anchored and the movement understated.
  const breath=pose.breath?Math.max(1,Math.round(canvas.height/320)):0;ctx.drawImage(source,0,breath,canvas.width,canvas.height-breath);
 }

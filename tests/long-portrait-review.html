@@ -1,0 +1,23 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Long portrait color review</title>
+<style>body{background:#21192b;color:white;font:16px system-ui;margin:24px}#gallery{display:flex;flex-wrap:wrap;gap:8px}figure{margin:0}canvas{width:200px;height:200px;image-rendering:pixelated;background:#3a3042}#result{white-space:pre-wrap}</style>
+<h1>Long portrait: all skin tones and eye colors</h1><p>Each cell: previous rendering on the left, updated rendering on the right.</p><div id="gallery"></div><pre id="result">Running…</pre>
+<script type="module">
+import {drawPortrait} from '../assets/avatar/portrait.js?v=long-review-1';
+import {tintArtwork,createHairMask} from '../assets/avatar/artwork.js?v=portrait-colors-3';
+import {isEyeRegion} from '../assets/avatar/blink.js?v=4';
+const load=src=>new Promise((resolve,reject)=>{const i=new Image();i.onload=()=>resolve(i);i.onerror=reject;i.src='../assets/avatar/art/'+src});
+const [open,guide,skin,skinBlink,eyes]=await Promise.all(['portrait-open.png','portrait-hair-mask.png','portrait-long-skin-mask.png','portrait-long-skin-mask-blink.png','portrait-long-eye-mask.png'].map(load));
+const data=image=>{const c=document.createElement('canvas');c.width=c.height=320;const ctx=c.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.drawImage(image,0,0,320,320);return ctx.getImageData(0,0,320,320).data};
+const masks=[data(skin),data(skinBlink),data(eyes)],hair=createHairMask(open,guide,320,320),errors=[];
+function render(state,blink=false){const c=document.createElement('canvas');c.width=c.height=320;drawPortrait(c.getContext('2d'),state,{blink});return c}
+function check(a,b,mask,label){for(let n=0;n<320*320;n++)if(!mask[n*4+3])for(let k=0;k<4;k++)if(a[n*4+k]!==b[n*4+k]){errors.push(label+' changed outside mask at '+n%320+','+Math.floor(n/320));return}}
+const blinkMask=masks[0].slice();for(let n=0;n<320*320;n++)if(isEyeRegion(n%320,Math.floor(n/320)))blinkMask[n*4+3]=masks[1][n*4+3];
+for(let skinTone=0;skinTone<6;skinTone++)for(let eye=0;eye<5;eye++){
+ const state={hairStyle:0,hairColor:5,skin:skinTone,eyes:eye},f=document.createElement('figure'),cap=document.createElement('figcaption');cap.textContent=`Skin ${skinTone+1} · eye ${eye+1}`;f.append(cap,tintArtwork(open,state,'portrait',guide,open),render(state));document.querySelector('#gallery').append(f);
+ for(const blink of [false,true]){const base=data(render(state,blink));check(base,data(render({...state,skin:(skinTone+1)%6},blink)),blink?blinkMask:masks[0],`Skin ${skinTone} eye ${eye} blink ${blink}`);check(base,data(render({...state,eyes:(eye+1)%5},blink)),masks[2],`Eyes ${eye} skin ${skinTone} blink ${blink}`)}
+}
+for(let n=0;n<320*320;n++)if(hair[n]&&masks[2][n*4+3]){errors.push('Eye mask overlaps hair at '+n%320+','+Math.floor(n/320));break}
+for(const blink of [false,true]){const state={hairStyle:0,hairColor:5,skin:4,eyes:0},a=data(render(state,blink)),b=data(render({...state,hairColor:0},blink)),sm=blink?blinkMask:masks[0];for(let n=0;n<320*320;n++)if(sm[n*4+3])for(let k=0;k<4;k++)if(a[n*4+k]!==b[n*4+k]){errors.push('Hair changed skin at '+n%320+','+Math.floor(n/320));n=320*320;break}}
+for(const [x,y] of [[130,75],[125,84],[120,151],[160,202],[177,256],[70,280]])for(let k=0;k<3;k++)if(masks[k][(y*320+x)*4+3])errors.push(`Protected sample ${x},${y} in mask ${k}`);
+document.querySelector('#result').textContent=errors.length?'FAIL\n'+errors.join('\n'):'PASS: six skin tones, five eye colors and both poses remain within independent masks; protected samples are excluded and hair changes preserve skin.';
+</script></html>
