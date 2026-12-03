@@ -3,6 +3,8 @@ import {ENTRANCE,worldMapUrl,isIllustratedRightWall} from './entrance.js?v=room-
 const $=id=>document.getElementById(id);
 let storage;try{storage=window.localStorage;}catch{storage={getItem:()=>null,setItem:()=>{throw new Error('Storage unavailable');}};}
 let state=loadState(storage),engine=null,mode='walk',selection=null;
+// Keep an open room in sync when another tab earns arcade rewards.
+window.addEventListener('storage',event=>{if(event.key===KEYS.room){state.room=loadState(storage).room;refresh();}});
 const scene=$('room-scene'),host=$('phaser-room'),status=$('status');
 const say=text=>status.textContent=text;
 const activeEngine=()=>engine&&scene.classList.contains('phaser-active');
