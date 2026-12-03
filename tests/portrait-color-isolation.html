@@ -1,0 +1,24 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Bob portrait color isolation</title>
+<style>body{background:#21192b;color:white;font:16px system-ui;margin:24px}#gallery{display:flex;flex-wrap:wrap;gap:12px}figure{margin:0}canvas{width:240px;height:240px;image-rendering:pixelated;background:#3a3042}#result{white-space:pre-wrap}</style>
+<h1>Bob portrait color isolation</h1><p>Darkest skin, open and closed eyes, across black, blonde, icy blue and pink hair.</p><div id="gallery"></div><pre id="result">Running…</pre>
+<script type="module">
+import {drawPortrait} from '../assets/avatar/portrait.js?v=portrait-colors-2';
+import {isEyeRegion} from '../assets/avatar/blink.js?v=4';
+const load=src=>new Promise((resolve,reject)=>{const i=new Image();i.onload=()=>resolve(i);i.onerror=reject;i.src=src});
+const names=['portrait-bob-hair-mask-v2.png','portrait-bob-skin-mask.png','portrait-bob-skin-mask-blink.png','portrait-bob-eye-mask.png'];
+const masks=await Promise.all(names.map(async name=>{const image=await load('../assets/avatar/art/'+name),c=document.createElement('canvas');c.width=c.height=320;c.getContext('2d').drawImage(image,0,0);return c.getContext('2d').getImageData(0,0,320,320).data}));
+function render(state,blink=false){const c=document.createElement('canvas');c.width=c.height=320;drawPortrait(c.getContext('2d'),state,{blink});return c}
+const data=c=>c.getContext('2d').getImageData(0,0,320,320).data;
+const colors=[['Black',0],['Blonde',3],['Icy blue',6],['Pink',5]],errors=[];
+for(const [label,hairColor] of colors)for(const blink of [false,true]){const c=render({hairStyle:6,hairColor,skin:4,eyes:0},blink),f=document.createElement('figure'),cap=document.createElement('figcaption');cap.textContent=label+(blink?' · blink':' · open');f.append(cap,c);document.querySelector('#gallery').append(f)}
+function check(a,b,mask,label){for(let n=0;n<320*320;n++)if(!mask[n*4+3])for(let k=0;k<4;k++)if(a[n*4+k]!==b[n*4+k]){errors.push(label+' changed outside its mask at '+(n%320)+','+Math.floor(n/320));return}}
+const blinkSkin=masks[1].slice();for(let n=0;n<320*320;n++)if(isEyeRegion(n%320,Math.floor(n/320)))blinkSkin[n*4+3]=masks[2][n*4+3];
+for(const blink of [false,true])for(const [,hairColor] of colors){
+ const state={hairStyle:6,hairColor,skin:0,eyes:0},base=data(render(state,blink));
+ check(base,data(render({...state,hairColor:5},blink)),masks[0],'Hair '+hairColor+' '+blink);
+ check(base,data(render({...state,skin:4},blink)),(blink?blinkSkin:masks[1]),'Skin '+hairColor+' '+blink);
+ check(base,data(render({...state,eyes:2},blink)),masks[3],'Eyes '+hairColor+' '+blink);
+}
+for(let n=0;n<320*320;n++)if(masks[0][n*4+3]&&(masks[1][n*4+3]||masks[2][n*4+3]||masks[3][n*4+3])){errors.push('Hair mask overlaps another mask');break}
+document.querySelector('#result').textContent=errors.length?'FAIL\n'+errors.join('\n'):'PASS: hair, skin and eye changes stay within their respective masks for all requested colors and both poses.';
+</script></html>

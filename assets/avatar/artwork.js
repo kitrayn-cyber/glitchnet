@@ -22,18 +22,19 @@ export function createHairMask(original,reference,w,h){
  }
  maskCache.set(key,result);return result;
 }
-export function tintArtwork(image,state,kind,hairReference,original=image){
+export function tintArtwork(image,state,kind,hairReference,original=image,regions=null){
  const s=normalizeAvatar(state),w=kind==='portrait'?320:600,h=kind==='portrait'?320:656;
- const key=[image.src,original.src,hairReference?.src,s.hairColor,s.skin,s.eyes,kind].join('|');if(cache.has(key))return cache.get(key);
+ const key=[image.src,original.src,hairReference?.src,s.hairColor,s.skin,s.eyes,kind,regions?.skin?.src,regions?.eyes?.src].join('|');if(cache.has(key))return cache.get(key);
  const c=surface(w,h),ctx=c.getContext('2d',{willReadFrequently:true});ctx.imageSmoothingEnabled=false;ctx.drawImage(image,0,0,w,h);
  const imageData=ctx.getImageData(0,0,w,h),d=imageData.data,mask=createHairMask(original,hairReference,w,h),hairTarget=rgb(hair[s.hairColor]),skinTarget=rgb(skin[s.skin]),eyeTarget=rgb(eyes[s.eyes]);
+ const skinMask=regions?.skin?pixels(regions.skin,w,h):null,eyeMask=regions?.eyes?pixels(regions.eyes,w,h):null;
  function tint(i,target,base){for(let k=0;k<3;k++)d[i+k]=Math.min(255,d[i+k]*target[k]/base[k]);}
  for(let n=0;n<mask.length;n++){const i=n*4;if(d[i+3]<(hairReference?.dedicatedHairMask?1:30))continue;const r=d[i],g=d[i+1],b=d[i+2];
   const peach=r>120&&r>g*1.10&&g>=b-1&&r>b*1.08;
   const blue=b>r*1.12&&b>g*1.06&&b>75&&r<175;
   if(mask[n]){if(s.hairColor!==5)tint(i,hairTarget,[243,154,202]);}
-  else if(peach&&s.skin!==0)tint(i,skinTarget,[246,211,183]);
-  else if(blue&&s.eyes!==0)tint(i,eyeTarget,[83,133,212]);
+  else if((skinMask?skinMask[i+3]>0:peach)&&s.skin!==0)tint(i,skinTarget,[246,211,183]);
+  else if((eyeMask?eyeMask[i+3]>0&&blue:blue)&&s.eyes!==0)tint(i,eyeTarget,[83,133,212]);
  }
  ctx.putImageData(imageData,0,0);if(cache.size>20)cache.clear();cache.set(key,c);return c;
 }
