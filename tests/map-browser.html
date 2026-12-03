@@ -12,7 +12,7 @@ document.getElementById('run').onclick=async()=>{
   await open(1100);const d=frame.contentDocument,w=frame.contentWindow;
   check(d.querySelector('.village').naturalWidth===1536,'original village illustration loads');
   check(d.querySelectorAll('.spot').length===7,'seven individually interactive landmarks');
-  const routes={mall:'avatar.html',cats:'cats.html',home:'room.html'};
+  const routes={mall:'avatar.html',cats:'cats.html',home:'room.html',arcade:'arcade.html'};
   for(const [id,path] of Object.entries(routes)){
    const a=d.querySelector('.spot[data-location="'+id+'"]');check(new URL(a.href).pathname.endsWith('/'+path),id+' preserves its route');
   }
@@ -22,7 +22,7 @@ document.getElementById('run').onclick=async()=>{
   check(spots.every(el=>el.getBoundingClientRect().width>=44&&el.getBoundingClientRect().height>=44),'desktop landmarks meet 44px targets');
   function overlap(a,b){return Math.min(a.right,b.right)-Math.max(a.left,b.left)>1&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1;}
   check(spots.every((a,i)=>spots.slice(i+1).every(b=>!overlap(a.getBoundingClientRect(),b.getBoundingClientRect()))),'desktop building hotspots do not overlap');
-  for(const id of ['academy','lab','arcade','park']){
+  for(const id of ['academy','lab','park']){
    const b=d.querySelector('.spot[data-location="'+id+'"]');b.click();check(b.tagName==='BUTTON'&&!b.hasAttribute('href')&&d.getElementById('notice').textContent.includes('under construction'),'coming-soon '+id+' stays on map with notice');
   }
   d.querySelector('.spot[data-location="mall"]').focus();check(d.getElementById('journal-name').textContent==='Avatar Mall','keyboard focus updates explorer journal');
@@ -30,7 +30,7 @@ document.getElementById('run').onclick=async()=>{
   d.querySelector('.spot[data-location="lab"]').click();d.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Escape',bubbles:true}));check(!d.querySelector('.spot[data-active]')&&w.getComputedStyle(tip).display==='none','Escape dismisses active and focused tooltips');
   for(const b of d.querySelectorAll('[data-secret]'))b.click();check(d.getElementById('discovery-count').textContent==='2 of 2 secrets found','both environmental discoveries work');
   d.querySelector('[data-secret]').click();check(d.getElementById('discovery-count').textContent==='2 of 2 secrets found','discoveries count once per visit');
-  check(d.querySelectorAll('.directory-grid>a').length===3&&d.querySelectorAll('.directory-grid>button').length===4,'mobile-friendly directory includes every location');
+  check(d.querySelectorAll('.directory-grid>a').length===4&&d.querySelectorAll('.directory-grid>button').length===3,'mobile-friendly directory includes every location');
   for(const width of [390,320]){
    frame.style.width=width+'px';await sleep(250);
    check(d.documentElement.scrollWidth<=d.documentElement.clientWidth,'no horizontal page overflow at '+width+'px');

@@ -1,0 +1,5 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {award,balance,ROOM_KEY} from '../assets/arcade/reward.js';
+function store(initial={}){const data=new Map(Object.entries(initial));return {getItem:k=>data.has(k)?data.get(k):null,setItem:(k,v)=>data.set(k,v),data}}
+test('awards preserve inventory and unknown save fields',()=>{const raw=JSON.stringify({coins:73,owned:['lamp','future'],extra:{keep:true}}),s=store({[ROOM_KEY]:raw,'glitchnet-room-positions-v1':'positions'});assert.equal(award(s,4),true);assert.deepEqual(JSON.parse(s.getItem(ROOM_KEY)),{coins:77,owned:['lamp','future'],extra:{keep:true}});assert.equal(JSON.parse(s.getItem('glitchnet-room-backup-v1')).room,raw)});
+test('new player receives room starting balance and reward',()=>{const s=store();assert.equal(award(s,5),true);assert.equal(balance(s),155)});
+test('invalid saves and inaccessible storage are never overwritten',()=>{const s=store({[ROOM_KEY]:'{bad'});assert.equal(award(s,3),false);assert.equal(s.getItem(ROOM_KEY),'{bad');assert.equal(award(null,3),false);assert.equal(award(s,-1),false)});
