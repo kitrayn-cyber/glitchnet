@@ -1,7 +1,7 @@
 import {registerWalkSheet} from './walk-registration.js';
 import {GAME_SIZE,roomFrame,decorationBounds} from './framing.js?v=room-size-10';
 import {drawRoom,drawWardrobe,drawDecoration} from './art.js?v=room-size-10';
-import {tintArtwork} from '../avatar/artwork.js?v=bob-portrait-mask-1';
+import {tintArtwork} from '../avatar/artwork.js?v=room-colors-1';
 import {createWalkingAvatar} from './avatar.js?v=bob-1';
 import {AvatarAnimation} from './animation.js?v=3';
 import {furniture,toWorld,toPercent,move,safeSpawn} from './geometry.js?v=room-size-10';
@@ -15,7 +15,7 @@ export function mountRoom(host,options) {
   const timer=setTimeout(()=>{if(!ready){game?.destroy(true);reject(new Error('Room renderer timed out'));}},10000);
   const on=(el,type,fn,opts)=>{el.addEventListener(type,fn,opts);cleanup.push(()=>el.removeEventListener(type,fn,opts));};
   class Room extends Phaser.Scene {
-   preload(){this.load.image('preview-walker','assets/avatar/art/walk-sheet.png');this.load.image('bob-walker','assets/avatar/art/walk-bob-open.png');this.load.image('bob-blink','assets/avatar/art/walk-bob-blink.png');this.load.image('bob-hair-mask','assets/avatar/art/walk-bob-hair-mask.png');this.load.image('preview-blink','assets/avatar/art/walk-blink.png');this.load.image('walk-hair-reference','assets/avatar/art/walk-hair-mask.png');}
+   preload(){this.load.image('preview-walker','assets/avatar/art/walk-sheet.png');this.load.image('bob-walker','assets/avatar/art/walk-bob-open.png');this.load.image('bob-blink','assets/avatar/art/walk-bob-blink.png');this.load.image('bob-hair-mask','assets/avatar/art/walk-bob-hair-mask.png');this.load.image('preview-blink','assets/avatar/art/walk-blink.png');this.load.image('walk-hair-reference','assets/avatar/art/walk-hair-mask.png');for(const kind of ['bob','long'])for(const feature of ['skin-mask','skin-mask-blink','eye-mask'])this.load.image(kind+'-'+feature,'assets/avatar/art/walk-'+kind+'-'+feature+'.png');}
    constructor(){super('GlitchNetRoom');this.held=new Set();this.target=null;this.mode='walk';this.selected=null;this.lastSaved='';}
    create(){
     try {
@@ -26,8 +26,9 @@ export function mountRoom(host,options) {
       const bob=options.state.avatar?.hairStyle===6;
       const original=this.textures.get(bob?'bob-walker':'preview-walker').getSourceImage(),mask=bob?this.textures.get('bob-hair-mask').getSourceImage():(this.textures.exists('walk-hair-reference')?this.textures.get('walk-hair-reference').getSourceImage():null);
       if(bob)mask.dedicatedHairMask=true;
-      const open=tintArtwork(original,options.state.avatar,'room',mask,original);
-      let closed=tintArtwork(this.textures.get(bob?'bob-blink':'preview-blink').getSourceImage(),options.state.avatar,'room',mask,original);
+      const kind=bob?'bob':'long',eyes=this.textures.get(kind+'-eye-mask').getSourceImage();
+      const open=tintArtwork(original,options.state.avatar,'room',mask,original,{skin:this.textures.get(kind+'-skin-mask').getSourceImage(),eyes});
+      let closed=tintArtwork(this.textures.get(bob?'bob-blink':'preview-blink').getSourceImage(),options.state.avatar,'room',mask,original,{skin:this.textures.get(kind+'-skin-mask-blink').getSourceImage(),eyes});
       if(bob){
        // Keep the exact open pose and replace only the eye area for a stable blink.
        const composite=document.createElement('canvas');composite.width=600;composite.height=656;const c=composite.getContext('2d');c.imageSmoothingEnabled=false;c.drawImage(open,0,0);

@@ -1,0 +1,11 @@
+<!doctype html><meta charset="utf-8"><title>Room sprite palettes and walking frames</title>
+<style>body{background:#21192b;color:white;font:15px system-ui;margin:20px}.gallery{display:flex;flex-wrap:wrap;gap:8px}figure{margin:0}canvas{width:200px;height:219px;image-rendering:pixelated;background:#3a3042}</style>
+<h1>Room sprites: six skin tones and all walking frames</h1><p>Each sheet shows front, left, back and right in rows, with four source walking frames per row. Eye colors cycle across the five options.</p><div class="gallery"></div>
+<script type="module">
+import {tintArtwork} from '../assets/avatar/artwork.js?v=room-colors-1';
+const load=src=>new Promise((resolve,reject)=>{const i=new Image();i.onload=()=>resolve(i);i.onerror=reject;i.src='../assets/avatar/art/'+src});
+for(const [kind,style] of [['bob',6],['long',0]]){
+ const [original,guide,skin,eyes]=await Promise.all((kind==='bob'?['walk-bob-open.png','walk-bob-hair-mask.png']:['walk-sheet.png','walk-hair-mask.png']).concat(['walk-'+kind+'-skin-mask.png','walk-'+kind+'-eye-mask.png']).map(load));if(kind==='bob')guide.dedicatedHairMask=true;
+ for(let tone=0;tone<6;tone++){const f=document.createElement('figure'),cap=document.createElement('figcaption');cap.textContent=kind+' · skin '+(tone+1)+' · eye '+(tone%5+1);f.append(cap,tintArtwork(original,{hairStyle:style,hairColor:5,skin:tone,eyes:tone%5},'room',guide,original,{skin,eyes}));document.querySelector('.gallery').append(f)}
+}
+</script>
