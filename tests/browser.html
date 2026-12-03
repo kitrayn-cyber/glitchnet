@@ -23,7 +23,9 @@ document.getElementById('run').onclick=async()=>{
   check(doc().querySelector('#phaser-room').dataset.owned==='poster,plant'&&doc().getElementById('coins').textContent.includes('80'),'legacy purchases and GlitchCoins load');
   check(localStorage.getItem(KEYS.positions)===raw,'loading does not rewrite existing positions');
   await walk('KeyD',350);let saved=JSON.parse(localStorage.getItem(KEYS.positions));check(saved.avatar.x>positions.avatar.x,'WASD moves and saves the avatar');
-  await walk('ArrowLeft',2200);const x=+doc().querySelector('#phaser-room').dataset.avatarX;check(x>=166&&x<190,'arrows stop at bed collision');
+  // Frame rate can vary: reach the actual collision edge before checking the nearby bed.
+  await walk('ArrowLeft',2200);for(let i=0;i<12&&+doc().querySelector('#phaser-room').dataset.avatarX>168;i++)await walk('ArrowLeft',250);
+  const x=+doc().querySelector('#phaser-room').dataset.avatarX;check(x>=166&&x<=168,'arrows stop at bed collision');
   doc().querySelector('canvas').focus();key('KeyE');key('KeyE','keyup');await sleep(100);check(doc().getElementById('status').textContent.includes('cozy bed'),'E inspects nearby furniture');
   point(145,85);await sleep(100);check(doc().getElementById('status').textContent.includes('Moonlight'),'clicking window inspects furniture');
   // Keyboard on page controls must not control the room or suppress scrolling.
