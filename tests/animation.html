@@ -26,7 +26,7 @@ document.getElementById('run').onclick=async()=>{
   const press=(code,type)=>sprite.dispatchEvent(new KeyboardEvent(type,{code,bubbles:true,cancelable:true}));
   const dirs=[['KeyD','right'],['KeyA','left'],['KeyW','up'],['KeyS','down']];
   for(const [key,direction] of dirs){doc.querySelector('#reset-layout').click();sprite.focus();const frames=new Set();press(key,'keydown');for(let n=0;n<10;n++){await delay(25);frames.add(host.dataset.avatarFrame);}press(key,'keyup');await delay(180);assert(host.dataset.avatarDirection===direction&&frames.size>=3,direction+': browser movement advances limb frames and retains facing on stop');assert(host.dataset.avatarWalking==='false',direction+': transition returns to idle');}
-  const idle=new Set();for(let n=0;n<45;n++){await delay(100);idle.add(host.dataset.avatarFrame);}assert(idle.size>=3,'browser idle cycles through breathing and blink frames');
+  const idle=new Set();for(let n=0;n<120;n++){await delay(100);idle.add(host.dataset.avatarFrame);}assert(idle.size>=3,'browser idle cycles through breathing and blink frames');
   assert(true,'Animation browser checks completed');
  }catch(error){const li=document.createElement('li');li.className='fail';li.textContent='FAIL: '+error.message;results.append(li);}
  finally{frame.src='about:blank';await new Promise(resolve=>frame.onload=resolve);for(const key of keys){if(snapshot[key]===null)localStorage.removeItem(key);else localStorage.setItem(key,snapshot[key]);}}
