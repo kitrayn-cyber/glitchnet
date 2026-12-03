@@ -190,6 +190,7 @@
   .door-toy{display:block;margin:10px auto;background:#21152f;border:2px solid #adff2f;color:#fff;box-shadow:4px 4px 0 #ff68b7;padding:13px 16px;cursor:pointer;font-size:23px}
   .door-toy:hover{background:#442752}
   #secret-note{font-size:12px;color:#b7ff36;margin:9px 0 0}
+  .secret-journal{margin-top:14px;padding:10px;border:1px dashed #c49ae0;text-align:left;font-size:12px;line-height:1.6;color:#e8d9f5}.secret-journal strong{display:block;color:#ffc7ec}.secret-journal span{display:block}.door-toy.opening{animation:door-open .7s ease-in forwards;pointer-events:none}@keyframes door-open{50%{transform:scale(1.1);box-shadow:0 0 28px #f8d6ff}100%{transform:scale(.95);opacity:.3}}@media(prefers-reduced-motion:reduce){.door-toy.opening{animation:none}}
   .small-foot{text-align:center;color:#ffb1d9;margin-top:30px;font:bold 11px/1.8 'Courier New',monospace}
   .netbox{border:2px dashed #adff2f;padding:10px;text-align:center;font-size:11px}
   .netbox p{margin:8px 0}
@@ -338,14 +339,15 @@
         <div class="window" id="secret-window">
           <div class="window-bar"><span>🚪 secret.door</span><span>×</span></div>
           <div class="window-body" style="text-align:center">
-            <p class="muted">why is there a door here...?</p>
-            <button class="door-toy" type="button" id="secret-door" aria-controls="secret-note" aria-expanded="false">🚪 ???</button>
-            <p id="secret-note" hidden>There's a tiny note on the other side: "YOU ARE VERY GOOD AT FINDING DOORS." ♡</p>
+            <p class="muted">Sometimes the door opens somewhere else.</p>
+            <button class="door-toy" type="button" id="secret-door">🚪 OPEN THE DOOR</button>
+            <p id="secret-note" role="status" aria-live="polite">A little light peeks through the keyhole.</p>
+            <div id="secret-journal" class="secret-journal" aria-label="Discovered secrets"></div>
           </div>
         </div>
         <div class="window">
-          <div class="window-bar"><span>♫ audio.exe</span><span>×</span></div>
-          <div class="window-body"><div class="clockish">♪ ♫ ♪ ♫</div><p class="muted">A retro music player is coming soon.</p></div>
+          <div class="window-bar"><span>♫ GLITCH FM</span><span>★</span></div>
+          <iframe title="Glitch FM music player" src="glitch-fm.html" style="display:block;width:100%;height:640px;border:0;background:#1a1424"></iframe>
         </div>
       </aside>
     </div>
@@ -499,13 +501,22 @@
   document.querySelectorAll('.left-side [data-show]').forEach(button=>button.addEventListener('click',()=>{
     document.querySelectorAll('.left-side [data-show]').forEach(b=>b.classList.toggle('selected',b===button));
   }));
-  const mystery=document.getElementById('secret-door');
-  const mysteryText=document.getElementById('secret-note');
-  mystery.addEventListener('click',()=>{
-    mysteryText.hidden=!mysteryText.hidden;
-    mystery.setAttribute('aria-expanded',String(!mysteryText.hidden));
-  });
   </script>
+<script type="module">
+import { DESTINATIONS, chooseDestination, readSave } from './assets/secrets/portal.mjs';
+const door = document.getElementById('secret-door');
+const journal = document.getElementById('secret-journal');
+let save; try { save = readSave(localStorage); } catch { save = { discovered: [] }; }
+journal.innerHTML = '<strong>✧ DISCOVERED SECRETS ✧</strong>' + DESTINATIONS.map(place => '<span>' + (save.discovered.includes(place.id) ? '☑ ' + place.name : '□ ????????') + '</span>').join('');
+door.addEventListener('click', () => {
+  door.disabled = true;
+  door.classList.add('opening');
+  document.getElementById('secret-note').textContent = 'The key turns... somewhere is waiting for you ✧';
+  const destination = chooseDestination();
+  const delay = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 850;
+  setTimeout(() => { location.href = 'secret.html?place=' + encodeURIComponent(destination.id); }, delay);
+});
+</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script>
 (()=>{
