@@ -2,11 +2,11 @@
 <style>body{background:#21192b;color:#fff;font:16px system-ui;margin:24px}#gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.pair{display:flex;gap:8px;flex-wrap:wrap}figure{margin:0}canvas{width:240px;height:240px;max-width:100%;image-rendering:pixelated;background:#3a3042}figcaption{margin:4px 0}#result{white-space:pre-wrap}</style>
 <h1>Bob portrait: before and after</h1><p>Original threshold-based mask on the left; dedicated portrait mask on the right.</p><div id="gallery"></div><p id="result">Running checks…</p>
 <script type="module">
-import {drawPortrait} from '../assets/avatar/portrait.js?v=bob-portrait-mask-1';
-import {tintArtwork,createBobGuide,createHairMask} from '../assets/avatar/artwork.js?v=bob-portrait-mask-1';
+import {drawPortrait} from '../assets/avatar/portrait.js?v=portrait-colors-2';
+import {tintArtwork,createBobGuide,createHairMask} from '../assets/avatar/artwork.js?v=portrait-colors-2';
 import {isEyeRegion} from '../assets/avatar/blink.js?v=4';
 const load=src=>new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=reject;img.src=src;});
-const [open,maskImage]=await Promise.all([load('../assets/avatar/art/portrait-bob-open.png'),load('../assets/avatar/art/portrait-bob-hair-mask.png')]);maskImage.dedicatedHairMask=true;
+const [open,maskImage]=await Promise.all([load('../assets/avatar/art/portrait-bob-open.png'),load('../assets/avatar/art/portrait-bob-hair-mask-v2.png')]);maskImage.dedicatedHairMask=true;
 const oldGuide=createBobGuide(open,'portrait'),mask=createHairMask(open,maskImage,320,320),errors=[];
 const reference=tintArtwork(open,{hairStyle:6,hairColor:5,skin:0,eyes:0},'portrait',maskImage,open);
 function make(){const c=document.createElement('canvas');c.width=c.height=320;return c;}
