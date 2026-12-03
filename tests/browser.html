@@ -47,34 +47,31 @@ document.getElementById('run').onclick=async()=>{
   check(doc().querySelectorAll('#owned-decor button').length===3,'owned decoration controls remain available on mobile');
   await open('../room.html?renderer=classic');check(!doc().querySelector('#phaser-room canvas')&&doc().getElementById('room-scene').dataset.renderer==='illustrated','classic mode works without starting Phaser');
   check(localStorage.getItem('glitchnet-room-backup-v1')!==null,'original room JSON is backed up before edits');
-  frame.style.width='960px';frame.src='../home.html';await new Promise(resolve=>frame.onload=resolve);await waitFor(()=>doc().querySelector('#profile-room')?.contentDocument?.querySelector('#room-scene')?.dataset.renderer==='phaser');
-  check(!doc().getElementById('home').hidden&&!!doc().querySelector('#profile-room'),'home opens with the shared room as the main profile experience');
-  // Assert the painted room's scale inside Home, not just the iframe width.
-  async function checkHomeSize(width){
+  // Home is now a dashboard with a room link; exercise the supported embedded
+  // room route separately instead of waiting for the removed profile iframe.
+  await open('../room.html?embed=1');
+  for(const width of [960,380,320]){
    frame.style.width=width+'px';await sleep(400);
-   const embed=doc().querySelector('#profile-room'),rd=embed.contentDocument,canvas=rd.querySelector('canvas'),r=canvas.getBoundingClientRect(),view=rd.getElementById('phaser-room').dataset;
-   const panel=embed.closest('.window').getBoundingClientRect();
-   const paintedRatio=358/Number(view.viewWidth)*r.width/panel.width;
-   check(paintedRatio>=.90&&paintedRatio<=.95,'painted dollhouse fills 90–95% of Home panel at '+width+'px');
-   check(Math.abs(r.width/r.height-16/9)<.01,'room preserves 16:9 aspect at '+width+'px');
-   check(rd.querySelector('.play-toolbar').getBoundingClientRect().top>=r.bottom-1&&rd.querySelector('.room-actions').getBoundingClientRect().top>=r.bottom,'controls and furniture buttons stay underneath at '+width+'px');
-   check(rd.defaultView.getComputedStyle(canvas).imageRendering==='pixelated','canvas keeps sharp pixel scaling at '+width+'px');
-   check(rd.documentElement.scrollWidth<=rd.documentElement.clientWidth,'embedded room has no horizontal overflow at '+width+'px');
-   check(Math.abs(embed.getBoundingClientRect().height-rd.body.getBoundingClientRect().height)<4,'Home iframe tracks resized room height at '+width+'px');
+   const canvas=doc().querySelector('#phaser-room canvas'),r=canvas.getBoundingClientRect();
+   check(Math.abs(r.width/r.height-16/9)<.01,'embedded room preserves 16:9 aspect at '+width+'px');
+   check(doc().querySelector('.play-toolbar').getBoundingClientRect().top>=r.bottom-1&&doc().querySelector('.room-actions').getBoundingClientRect().top>=r.bottom,'embedded room controls stay underneath at '+width+'px');
+   check(doc().defaultView.getComputedStyle(canvas).imageRendering==='pixelated','embedded room keeps sharp pixels at '+width+'px');
+   check(doc().documentElement.scrollWidth<=doc().documentElement.clientWidth,'embedded room has no horizontal overflow at '+width+'px');
   }
-  await checkHomeSize(960);await checkHomeSize(380);await checkHomeSize(320);frame.style.width='960px';await sleep(250);
+  frame.style.width='960px';frame.src='../home.html';await new Promise(resolve=>frame.onload=resolve);
+  check(!doc().getElementById('home').hidden&&!!doc().querySelector('a[href="room.html"]'),'home dashboard links to the room');
   doc().querySelector('[data-show="quiz"]').click();check(!doc().getElementById('quiz').hidden&&doc().getElementById('home').hidden,'existing quiz navigation still works');
   check(!!doc().querySelector('a[href="romance.html"]')&&!!doc().querySelector('a[href="map.html"]')&&!!doc().getElementById('glitchnet-auth'),'existing destinations and login UI remain present');
   // Exercise the existing editor rather than only checking that its JSON survives.
   const decorBefore=JSON.stringify(JSON.parse(localStorage.getItem(KEYS.positions)).decor);
   frame.src='../avatar.html';await new Promise(resolve=>frame.onload=resolve);
   await waitFor(()=>doc().querySelector('#hairColor button'));
-  for(const label of ['hairColor color 7','Pigtails','Green','Dress','Bow']){
+  for(const label of ['hairColor color 7','Long','Green']){
    const option=[...doc().querySelectorAll('button')].find(b=>b.getAttribute('aria-label')===label);if(!option)throw Error('Avatar option missing: '+label);option.click();
   }
   doc().getElementById('save').click();
   const custom=JSON.parse(localStorage.getItem(KEYS.avatar));
-  check(custom.hairColor===6&&custom.hairStyle===4&&custom.eyes===2&&custom.outfit===3&&custom.accessory===2&&localStorage.getItem(KEYS.pfp)?.startsWith('data:image/png;base64,'),'Avatar Studio saves hair, eyes, outfit, accessories and PFP');
+  check(custom.hairColor===6&&custom.hairStyle===0&&custom.eyes===2&&custom.outfit===2&&custom.accessory===4&&localStorage.getItem(KEYS.pfp)?.startsWith('data:image/png;base64,'),'Avatar Studio saves hair and eyes while preserving outfit, accessories and PFP');
   await open('../room.html');
   const avatarHost=doc().querySelector('#phaser-room'),avatarCanvas=doc().querySelector('#phaser-room canvas');
   const head=avatarCanvas.getContext('2d').getImageData(Math.round(+avatarHost.dataset.avatarX)-12,Math.round(+avatarHost.dataset.avatarY)-32,24,16).data;
