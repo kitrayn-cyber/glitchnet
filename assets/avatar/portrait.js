@@ -1,5 +1,4 @@
 import {tintArtwork,createHairMask} from './artwork.js?v=portrait-colors-3';
-import {drawFashion} from './fashion.js?v=1';
 import {composeBlink} from './blink.js?v=4';
 const load=src=>new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>resolve(image);image.onerror=()=>reject(new Error('Avatar artwork did not load'));image.src=new URL(src,import.meta.url).href;});
 const [open,closed,hair]=await Promise.all([load('./art/portrait-open.png'),load('./art/portrait-blink.png'),load('./art/portrait-hair-mask.png')]);
@@ -23,7 +22,6 @@ function blinkFrame(saved){
  if(blinkCache.size>20)blinkCache.clear();blinkCache.set(key,canvas);return canvas;
 }
 export function drawPortrait(ctx,saved,pose={}){
- drawFashion(ctx,saved,{view:'portrait',blink:!!pose.blink});return;
  const bob=saved?.hairStyle===6,art=bob?bobOpen:open,guide=bob?bobHair:hair;
  const canvas=ctx.canvas,source=pose.blink?blinkFrame(saved):tintArtwork(art,saved,'portrait',guide,art,bob?{skin:bobSkin,eyes:bobEyes}:{skin:longSkin,eyes:longEyes,skinFirst:true});ctx.clearRect(0,0,canvas.width,canvas.height);ctx.imageSmoothingEnabled=false;
  // One-pixel breathing displacement keeps the head anchored and the movement understated.
