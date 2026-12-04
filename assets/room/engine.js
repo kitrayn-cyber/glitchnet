@@ -1,3 +1,4 @@
+import {drawFashion} from '../avatar/fashion.js?v=1';
 import {registerWalkSheet} from './walk-registration.js';
 import {GAME_SIZE,roomFrame,decorationBounds} from './framing.js?v=room-size-10';
 import {drawRoom,drawWardrobe,drawDecoration} from './art.js?v=room-size-10';
@@ -21,7 +22,7 @@ export function mountRoom(host,options) {
     try {
      drawRoom(this);
      drawWardrobe(this);
-     const illustratedWalker=this.textures.exists('preview-walker') && this.textures.exists('preview-blink');
+     const illustratedWalker=false;
      if(illustratedWalker){
       const bob=options.state.avatar?.hairStyle===6;
       const original=this.textures.get(bob?'bob-walker':'preview-walker').getSourceImage(),mask=bob?this.textures.get('bob-hair-mask').getSourceImage():(this.textures.exists('walk-hair-reference')?this.textures.get('walk-hair-reference').getSourceImage():null);
@@ -52,10 +53,14 @@ export function mountRoom(host,options) {
        }
        ctx.restore();tex.add(i,0,x,y,frameW,frameH);
       }tex.refresh();
-     }else createWalkingAvatar(this,options.state.avatar);
+     }else {
+      const frameW=48,frameH=80,tex=this.textures.createCanvas('walker',frameW*24,frameH*4),ctx=tex.context;
+      const canvas=document.createElement('canvas');canvas.width=240;canvas.height=400;const c=canvas.getContext('2d');
+      ['down','left','right','up'].forEach((direction,d)=>{for(let f=0;f<24;f++){const i=d*24+f;drawFashion(c,options.state.avatar,{direction,blink:(f>=2&&f<4)||f>=22,step:f>=4&&f<20?Math.sin((f-4)*Math.PI/4)*2:0});ctx.drawImage(canvas,f*frameW,d*frameH,frameW,frameH);tex.add(i,0,f*frameW,d*frameH,frameW,frameH);}});tex.refresh();
+     }
      this.shadow=this.add.ellipse(0,0,18,5,0x9f85aa,.23).setDepth(5);
      this.player=this.add.sprite(0,0,'walker',0).setOrigin(.5,1).setDepth(10);
-     if(illustratedWalker)this.player.setDisplaySize(42*150/164,42);
+     this.player.setDisplaySize(25.2,42);
      this.animation=new AvatarAnimation();this.decor=new Map();this.sync(options.state.positions,options.state.room.owned);
      for(const f of furniture)this.add.zone(f.x+f.w/2,f.y+f.h/2,f.w,f.h).setInteractive({useHandCursor:true}).on('pointerdown',pointer=>{
       if(this.mode==='decorate')return;

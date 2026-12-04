@@ -3,7 +3,7 @@
 export const WIDTH=24,HEIGHT=32,FRAMES_PER_DIRECTION=24;
 export const DIRECTIONS=['down','left','right','up'];
 export const palettes={skin:['#f6d3b7','#e7b48f','#c99266','#9c6347','#684235','#ffdbcb'],hairColor:['#21192e','#5a332b','#a76437','#f5d17a','#ece4ee','#fa9ad3','#86baf2'],shirt:['#e6a4ed','#8195ec','#303b70','#90c6a2','#f7c774','#fefefe','#fb8cae'],eyes:['#5385d4','#6e442e','#428f73','#8f65be','#29223d']};
-const limits={skin:6,hairColor:7,shirt:7,eyes:5,hairStyle:7,outfit:4,accessory:5,background:6};
+const limits={skin:6,hairColor:7,shirt:7,eyes:5,hairStyle:9,outfit:5,accessory:5,background:6};
 export function normalizeAvatar(saved){const state={skin:0,hairColor:3,shirt:0,eyes:0,hairStyle:0,outfit:0,accessory:0,background:0};for(const key of Object.keys(state))if(Number.isInteger(saved?.[key])&&saved[key]>=0&&saved[key]<limits[key])state[key]=saved[key];return state;}
 // Frames 0..3: normal, breathing, blink, breathing+blink. 4..11: half stride;
 // 12..19: full stride. The same head geometry is drawn for every gait frame.
