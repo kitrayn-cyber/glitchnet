@@ -2,7 +2,7 @@
 
 The arcade takes priority over new cosmetic features. Build and validate one fully functional game at a time, preserving existing saves and accessibility.
 
-- [ ] Stardust Catcher: continue polishing falling-star gameplay, controls, and GlitchCoin rewards.
+- [ ] Stardust Catcher: continue polishing falling-star gameplay, controls, and GlitchCoin rewards. The round timer now follows active elapsed time when frames are delayed.
 - [x] Room regression: verify the E-key interaction at the bed and keep the browser check resilient to frame-rate variation.
 - [ ] Midnight Meow: black cat platformer.
 - [ ] Potion Panic: magical chemistry puzzles.
