@@ -1,0 +1,7 @@
+{
+  "canvas": {"width": 1024, "height": 1536},
+  "reference": "../concepts/fabian-approved-body-reference.png",
+  "anchors": {"crown": [500, 52], "eyes": [519, 165], "neck": [498, 260], "leftShoulder": [379, 309], "rightShoulder": [583, 311], "waist": [510, 635], "leftFoot": [329, 1478], "rightFoot": [547, 1467]},
+  "hairFront": {"sourceSize": [1024, 1536], "renderSize": [614, 922], "offset": [205, 12]},
+  "status": "experimental; fit and color masks require verification before wardrobe integration"
+}
