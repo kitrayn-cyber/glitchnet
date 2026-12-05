@@ -49,7 +49,7 @@ a:focus-visible{outline:4px dashed #adff2f;outline-offset:4px}
     const delay=matchMedia('(prefers-reduced-motion: reduce)').matches?110:1150;
     document.body.classList.add('entering');
     let visualDone=false,audioDone=false;
-    const enter=()=>{if(visualDone&&audioDone)location.assign(a.href)};
+    const enter=()=>{if(visualDone&&audioDone){try{sessionStorage.setItem('glitchnet-runway-intro-v1',String(Date.now()))}catch{}location.assign(a.href)}};
     const finishAudio=()=>{audioDone=true;enter()};
     setTimeout(()=>{visualDone=true;enter()},delay);
     const fallback=setTimeout(finishAudio,3000);
