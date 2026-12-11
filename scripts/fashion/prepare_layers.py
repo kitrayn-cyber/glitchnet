@@ -14,13 +14,21 @@ def clean(im):
  im.putalpha(a);return im
 body=clean(body);outfit=clean(outfit);hair=clean(hair);boots=clean(boots)
 # Register the hair's crown and face opening to the master head.
-hair=hair.resize((614,922),Image.Resampling.LANCZOS)
-front=Image.new('RGBA',size);front.alpha_composite(hair,(205,12))
-back=Image.new('RGBA',size); back.alpha_composite(front)
-# Behind the body, retain the lower lengths and remove the crown.
-back_alpha=back.getchannel('A'); back_alpha.paste(0,(0,0,1024,180)); back.putalpha(back_alpha)
+hair=hair.resize((574,922),Image.Resampling.LANCZOS)
+full_hair=Image.new('RGBA',size);full_hair.alpha_composite(hair,(225,12))
+# Keep the crown, bangs and inner locks in front. Move only the outer lower
+# locks behind the figure so they do not float over the shoulders or arms.
+from PIL import ImageChops
+split=Image.new('L',size); cut=ImageDraw.Draw(split)
+cut.polygon([(0,260),(380,260),(386,350),(375,540),(0,620)],fill=255)
+cut.polygon([(650,260),(1024,260),(1024,620),(650,540),(640,350)],fill=255)
+original_alpha=full_hair.getchannel('A')
+back_alpha=ImageChops.multiply(original_alpha,split)
+front_alpha=ImageChops.subtract(original_alpha,back_alpha)
+front=full_hair.copy();front.putalpha(front_alpha)
+back=full_hair.copy();back.putalpha(back_alpha)
 for name,im in [('body',body),('hair-front',front),('hair-back',back),('outfit',outfit),('boots',boots)]:im.save(out/(name+'.png'),optimize=True)
-composite=Image.new('RGBA',size);composite.alpha_composite(body);composite.alpha_composite(outfit);composite.alpha_composite(boots);composite.alpha_composite(front)
+composite=Image.new('RGBA',size);composite.alpha_composite(back);composite.alpha_composite(body);composite.alpha_composite(outfit);composite.alpha_composite(boots);composite.alpha_composite(front)
 thumbs=[]
 for name,im in [('body',body),('hair front',front),('outfit',outfit),('composite',composite)]:
  bg=Image.new('RGBA',size,'#ded5ea');bg.alpha_composite(im);bg.thumbnail((256,384));thumbs.append((name,bg))
