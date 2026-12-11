@@ -241,3 +241,17 @@ main{padding:19px 9px 12px}
 @media(max-width:640px){.star-secret{left:0%;width:13%}
 }
 
+
+/* A directional wooden sign in the unoccupied space between the two hill landmarks. */
+.town-entrance{left:39.5%;top:7%;width:20%;height:44px;max-width:162px;border-radius:5px;display:flex;align-items:center;justify-content:center;isolation:isolate}
+.town-entrance::before{display:none}
+.town-arrow{position:relative;display:flex;flex-direction:column;justify-content:center;width:100%;min-height:40px;padding:5px 20% 5px 5%;line-height:1.15;text-align:center;filter:drop-shadow(2px 3px 0 #68544b60);transition:transform .2s;isolation:isolate}
+.town-arrow::before,.town-arrow::after{content:"";position:absolute;inset:0;clip-path:polygon(0 7%,79% 7%,79% 0,100% 50%,79% 100%,79% 93%,0 93%);z-index:-2;background:#987451}
+.town-arrow::after{inset:2px;background:linear-gradient(#fff1c5,#f0dbaa 55%,#e4c695);z-index:-1}
+.town-arrow strong{font:bold clamp(10px,1.3vw,14px)/1.15 Georgia,serif;color:#655041;white-space:nowrap}
+.town-arrow small{font:8px/1.2 Verdana,sans-serif;color:#497c65;margin-top:3px}
+.town-arrow-icon{position:absolute;right:4%;top:50%;transform:translateY(-50%);font-size:16px;color:#987451}
+.town-entrance:hover .town-arrow,.town-entrance:focus-visible .town-arrow{transform:translateY(-3px);filter:drop-shadow(0 0 6px #fff3a0)}
+.town-entrance .tip{top:calc(100% + 8px);bottom:auto}
+.town-entrance .tip:after{top:auto;bottom:100%;border-top-color:transparent;border-bottom-color:#ae8aab}
+@media(max-width:640px){.town-entrance{top:7%;width:20%;height:44px}.town-arrow{padding:5px 14% 5px 3%;min-height:40px}.town-arrow strong{font-size:clamp(7px,2.1vw,10px)}.town-arrow small{font-size:6px}.town-arrow-icon{display:none}}

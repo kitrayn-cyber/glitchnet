@@ -3,8 +3,8 @@
 <head>
  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
  <title>★ GlitchNet World Map ★</title><meta name="description" content="Explore GlitchNet’s illustrated fantasy village: magical schools, curious shops, cozy homes and little discoveries.">
- <link rel="icon" type="image/svg+xml" href="favicon.svg?v=1"><link rel="stylesheet" href="assets/map/map.css?v=village-1">
- <script src="assets/map/map.js?v=village-1" defer></script>
+ <link rel="icon" type="image/svg+xml" href="favicon.svg?v=1"><link rel="stylesheet" href="assets/map/map.css?v=town-sign-1">
+ <script src="assets/map/map.js?v=town-sign-1" defer></script>
 </head>
 <body>
  <a class="skip" href="#destinations">Skip to destinations</a>
@@ -16,8 +16,8 @@
    <div class="layout">
     <section class="world-window" aria-labelledby="world-title">
      <header class="window-bar"><h2 id="world-title">explore.world <span>· The Glimmering Vale</span></h2><span aria-hidden="true">✧ ▣</span></header>
-     <div class="map-heading"><span class="ribbon">★ YOUR ADVENTURE STARTS HERE ★</span><span class="legend"><i class="open-dot"></i> 4 places open <i class="soon-dot"></i> 3 on the horizon</span></div>
-     <p class="map-hint" id="map-instructions">Choose a building to explore. Tab through destinations, or use the directory below.</p>
+     <div class="map-heading"><span class="ribbon">★ YOUR ADVENTURE STARTS HERE ★</span><span class="legend"><i class="open-dot"></i> 4 places open + private town <i class="soon-dot"></i> 3 on the horizon</span></div>
+     <p class="map-hint" id="map-instructions">Choose a building or follow the GlitchTown sign. Tab through destinations, or use the directory below.</p>
      <div class="world" aria-describedby="map-instructions">
       <img class="village" src="assets/map/glitchnet-village.webp" width="1536" height="1152" alt="An illustrated fantasy village with seven original landmarks: a magical academy on a hill, green-domed lab, colorful mall, star-topped arcade, cat museum, flower-filled cottage and a pet garden. Winding paths and bridges connect them through green hills and turquoise water." fetchpriority="high">
       <div class="atmosphere" aria-hidden="true"><span class="spark s1">✦</span><span class="spark s2">✧</span><span class="spark s3">✦</span><span class="spark s4">✧</span><span class="flower f1">✿</span><span class="flower f2">✿</span><span class="window-glow g1"></span><span class="window-glow g2"></span></div>
@@ -29,6 +29,7 @@
        <a class="spot cats" data-location="cats" href="cats.html" aria-label="Cat Archive / Cat Café · Cat Gallery Open" aria-describedby="tip-cats"><span class="sign"><strong>Cat Archive</strong><small>Cat Café · Gallery Open!</small></span><span class="tip" id="tip-cats" role="tooltip"><b>Cat Archive / Cat Café</b>A tiny museum of internet cats. Every exhibit is purrfect.<em>Open · Visit the Cat Gallery</em></span></a>
        <a class="spot cottage" data-location="home" href="room.html" aria-label="My Home · Enter Your Room" aria-describedby="tip-home"><span class="sign"><strong>My Home</strong><small>Enter Your Room!</small></span><span class="tip" id="tip-home" role="tooltip"><b>My Home</b>Your cozy pixel room, saved decorations and familiar little things.<em>Open · Enter your room</em></span></a>
        <button class="spot park" data-location="park" data-future="Pet Park" aria-label="Pet Park · Future Pets · Coming Soon" aria-describedby="tip-park"><span class="sign"><strong>Pet Park</strong><small>Future Pets · Coming Soon</small></span><span class="tip" id="tip-park" role="tooltip"><b>Pet Park</b>A little garden for future pets, playdates and muddy paws.<em>Coming Soon · Preview this destination</em></span></button>
+       <a class="spot town-entrance" data-location="town" href="https://glitchetown.chloerayn.workers.dev/ai-town/" aria-label="GlitchTown · Private town entrance" aria-describedby="tip-town"><span class="town-arrow"><strong>GlitchTown</strong><small>Private town</small><span class="town-arrow-icon" aria-hidden="true">➜</span></span><span class="tip" id="tip-town" role="tooltip"><b>GlitchTown</b>Follow the path to a little world of familiar faces.<em>Private entrance · Sign in if prompted</em></span></a>
       </div>
       <button class="secret pond-secret" data-secret="pond" aria-label="Listen to the little frog at the lily pond" title="Something is stirring by the pond…"></button>
       <button class="secret star-secret" data-secret="star" aria-label="Investigate the hidden wishing star" title="A little wish is caught in the branches…"></button>
@@ -52,6 +53,7 @@
     <button data-location="lab" data-future="Gura's Lab"><span>05</span><div><strong>Gura’s Lab</strong><small>Curious experiments · Coming Soon</small></div><b aria-hidden="true">✧</b></button>
     <a data-location="arcade" href="arcade.html"><span>06</span><div><strong>The Arcade</strong><small>Retro games · Open</small></div><b aria-hidden="true">✧</b></a>
     <button data-location="park" data-future="Pet Park"><span>07</span><div><strong>Pet Park</strong><small>Future pets · Coming Soon</small></div><b aria-hidden="true">✧</b></button>
+    <a data-location="town" href="https://glitchetown.chloerayn.workers.dev/ai-town/"><span>08</span><div><strong>GlitchTown</strong><small>Private town · Sign in if prompted</small></div><b aria-hidden="true">➜</b></a>
    </div></section>
    <p class="explorer-note"><b>✦ EXPLORER’S NOTE ✦</b> Our world is just beginning! Avatar Studio, your room, the Arcade, and the Cat Gallery are open. Pet Park is reserved for adopting, brushing and caring for tiny digital pets. The other locations are previews of places still to come.</p>
   </main>

@@ -6,6 +6,7 @@ const locations={
  arcade:{name:'The Arcade',description:'A star-bright amusement hall with games and GlitchCoin rewards.',status:'Open · Play Stardust Catcher.'},
  cats:{name:'Cat Archive / Cat Café',description:'The Cat Gallery is open. Come browse a little museum of internet cats.',status:'Open · The Cat Gallery is waiting for you.'},
  home:{name:'My Home',description:'Your playable pixel bedroom, saved decorations, GlitchCoins and familiar little things.',status:'Open · Enter your existing room.'},
+ town:{name:'GlitchTown',description:'Follow the wooden arrow to a little world of familiar faces.',status:'Private entrance · Sign in if prompted.'},
  park:{name:'Pet Park',description:'A cheerful garden reserved for future pets, brushing, playdates and muddy paws.',status:'Coming Soon · Future pets will feel at home here.'}
 };
 const notice=document.getElementById('notice');
