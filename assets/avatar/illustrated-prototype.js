@@ -1,5 +1,5 @@
 // Limited illustrated look. Never coerce a saved appearance into this subset.
-const src=['hair-back','body','outfit','boots','hair-front'].map(name=>new URL('./layers/'+name+'.png',import.meta.url).href);
+const src=['hair-back','body','outfit','boots','hair-front'].map(name=>new URL('./layers/'+name+'.png?v=hair-fit-2',import.meta.url).href);
 const images=await Promise.all(src.map(url=>new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(new Error('Illustrated wardrobe asset unavailable'));img.src=url;})));
 const cache=new Map();
 export function supportsIllustrated(s){return s.hairStyle===0&&s.outfit===0&&s.accessory===0&&s.eyes===0&&s.shirt===2&&[0,1].includes(s.skin)&&[3,5].includes(s.hairColor)}

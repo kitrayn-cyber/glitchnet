@@ -8,6 +8,18 @@ Work incrementally and maintain the independent backlog below. Preserve existing
 
 ## Fabian's backlog
 
+### Current status
+
+- The illustrated preview remains experimental and opt-in. The first long-hair fit pass narrows the crown and separates outer lower locks behind the body. Its limited appearance support is covered by a regression test so other saved choices continue to use the regular preview. Crown fit, hair separation, color masks and cross-view consistency still need visual work before expanding support.
+
+### Current hair priorities
+
+1. Reduce crown volume, refine the bangs and hairline against the registered head, and separate front and back layers naturally.
+2. Support every existing hair color while retaining the original highlights, shadow and strand detail.
+3. Create a short bob with bangs, followed by pixie, half-up and ponytail styles; keep the detailed portrait and full-body doll aligned in style and color.
+4. Gradually synchronize walking sprites. Inspect each style across supported skin tones and outfits before publishing.
+5. Make the illustrated renderer the default only after enough existing choices are accurately supported and visually verified; preserve safe fallbacks and saved data.
+
 - Build and visually verify one complete modular illustrated look on the approved body: transparent, registered body, front and back hair, outfit, shoes, and skin and hair recoloring masks. Then expand carefully.
 - Check skin shading across all available tones and fix hairlines, highlights, color and layer ordering.
 - Create accurate side and rear walking artwork that matches the portrait and full-body doll.
